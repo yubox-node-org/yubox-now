@@ -539,6 +539,24 @@ Para interactuar con el servicio NTP, se debe hacer uso del objeto `YuboxNTPConf
 - `YuboxNTPConf.getLocalTime()`: devuelve el timestamp en segundos correspondiente a la hora local configurada
 - `YuboxNTPConf.getUTCTime()`: devuelve el timestamp en segundos de la hora Unix UTC, independientemente de la zona horaria.
 
+Si su proyecto dispone de un chip RTC (DS3231, RV-3028-C7 o RX8111CE), o necesita saber si la hora de sistema es de confianza, se puede
+incluir `YuboxRTCClass.h`, que proporciona el objeto `YuboxRTC`. El chip se elige definiendo UNA de las macros `USAR_RTC_DS3231`,
+`USAR_RTC_RV3028_C7` o `USAR_RTC_RX8111CE` antes de incluir la cabecera, o desde la línea de comando
+(`make ARDUINO_BUILD_EXTRA_FLAGS=-DUSAR_RTC_RX8111CE`). Sin ninguna de ellas, o con `USAR_RTC_NINGUNO`, se trabaja sin chip RTC. Sólo se
+requiere la biblioteca Arduino del chip elegido. Un proyecto que no llama a `yuboxRTCBegin()` ni a `YuboxRTC.begin()` no se ve afectado.
+- `yuboxRTCBegin(Wire)`: inicia el RTC elegido por macro sobre el bus I2C indicado, que ya debe estar iniciado. Se debe invocar en
+  `setup()` ANTES de `YuboxNTPConf.begin()` o `yuboxSimpleSetup()`. Si el RTC tiene una hora utilizable, se asigna como hora de sistema.
+- `YuboxRTC.update()`: se debe invocar regularmente en `loop()` o desde una tarea periódica. Escribe al RTC cada vez que cambia la hora de
+  sistema (NTP, interfaz web, aplicación), comprueba la escritura releyendo, y la reintenta si falla. Un proyecto que usa `YuboxRTC` no
+  debe consultar ni limpiar por su cuenta `YuboxNTPConf.getLastTimeChangeReason()`.
+- `YuboxRTC.isTimeConfirmed()`: devuelve TRUE si, desde el último arranque, la hora de sistema fue puesta o validada por una fuente de
+  confianza: NTP, la interfaz web, la aplicación, o un RTC de confianza. Que `time()` devuelva una fecha reciente NO garantiza esto.
+- `YuboxRTC.confirmTime("etiqueta")`: la aplicación declara que la hora actual de sistema es de confianza, por ejemplo luego de validarla
+  contra la hora de un servidor. `YuboxRTC.setConfirmedTime(t, "etiqueta")` además asigna la hora de sistema al timestamp indicado.
+- `YuboxRTC.hasRTC()`, `YuboxRTC.isRTCTrusted()`, `YuboxRTC.rtcLostTime()`: estado del chip RTC. Un RTC es de confianza si su última
+  escritura se hizo con hora confirmada, lo cual se recuerda en NVRAM.
+- Para un chip no soportado, se puede derivar de la clase `YuboxRTCDriver` e invocar `YuboxRTC.begin(driver, Wire)`.
+
 Si su proyecto requiere el uso de MQTT, se debe hacer uso del objeto `YuboxMQTTConf`:
 - `YuboxMQTTConf.setAutoConnect(bool)`: indica si el objeto de configuración MQTT intenta mantener automáticamente una conexión abierta si se dispone de al menos un host MQTT. Por omisión el objeto de configuración NO mantiene una conexión abierta, sino que debe de iniciarse manualmente.
 - `YuboxMQTTConf.getMQTTClient()`: devuelve una referencia al objeto cliente de tipo `AsyncMqttClient` mantenido por el objeto de configuración. Una vez obtenido este objeto, debe de usarse como lo indica las instrucciones en https://github.com/marvinroger/async-mqtt-client .

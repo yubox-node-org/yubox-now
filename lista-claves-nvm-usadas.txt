@@ -1,5 +1,5 @@
 Claves NVM usadas para preferencias no-volátiles
-Actualizado al 2025/11/15
+Actualizado al 2026/12/21
 
 Se lista en primer nivel el key del grupo para uso en Preferences.begin()
 y en segundo nivel el key del item, su tipo de dato y su propósito.
@@ -35,6 +35,11 @@ YUBOX/NTP
     ntphost         string      Si presente, se usa como servidor NTP en lugar de "pool.ntp.org"
     ntptz           int32_t     Offset de zona horaria en segundos, p.ej. -18000 para GMT-5 en Ecuador.
     ntpsec          int32_t     Si presente, último valor de timestamp UNIX que se verificó es hora actual.
+
+YUBOX/RTC
+    trusted         bool        ACTIVO si la última escritura al chip RTC se hizo con hora confirmada
+                                (NTP, GUI, aplicación). Se desactiva antes de escribirle una hora sin
+                                confirmar. Ver YuboxRTCClass.h.
 
 YUBOX/PwrSave
     targetMHz       uint16_t    Si es distinto de 0, meta de MHz de reloj de CPU a usar. Parámetro de setCpuFrequencyMhz().
